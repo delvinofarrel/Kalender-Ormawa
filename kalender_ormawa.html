@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kalender Program Kerja Ormawa</title>
+    <style>
+      :root {
+        --bg: #f4f7fb;
+        --panel: #ffffff;
+        --panel-strong: #edf3ff;
+        --primary: #1d4ed8;
+        --primary-2: #2563eb;
+        --accent: #14b8a6;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --text: #111827;
+        --muted: #6b7280;
+        --line: #dfe7f3;
+        --shadow: 0 18px 40px rgba(59, 88, 140, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: linear-gradient(135deg, #eef4ff 0%, #f9fbff 100%);
+        color: var(--text);
+      }
+
+      body {
+        min-height: 100vh;
+        padding: 28px;
+      }
+
+      .app {
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .title-wrap h1 {
+        margin: 0;
+        font-size: clamp(1.8rem, 3vw, 2.8rem);
+        color: #0f172a;
+      }
+
+      .title-wrap p {
+        margin: 8px 0 0;
+        font-size: 0.95rem;
+        color: var(--muted);
+      }
+
+      .add-btn {
+        appearance: none;
+        border: none;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+        color: white;
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+        transition: transform 0.18s ease;
+      }
+
+      .add-btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+        padding: 18px 20px;
+      }
+
+      .card .label {
+        display: block;
+        color: var(--muted);
+        font-size: 0.82rem;
+        margin-bottom: 10px;
+        letter-spacing: 0.02em;
+      }
+
+      .card .value {
+        font-weight: 800;
+        font-size: clamp(1.4rem, 2vw, 2.1rem);
+      }
+
+      .card.primary {
+        background: linear-gradient(135deg, #eef5ff 0%, #e0ebff 100%);
+      }
+
+      .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 14px 18px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+      }
+
+      .nav-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .month-btn,
+      .today-btn,
+      .filter-btn {
+        border: 1px solid var(--line);
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 10px 14px;
+        cursor: pointer;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .month-btn {
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        font-size: 1.2rem;
+      }
+
+      .month-title {
+        min-width: 220px;
+        text-align: center;
+        font-size: 1.15rem;
+        font-weight: 800;
+      }
+
+      .toolbar select {
+        border: 1px solid var(--line);
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 0.95rem;
+        min-width: 220px;
+        color: var(--text);
+      }
+
+      .sync-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        color: #166534;
+        border-radius: 999px;
+        padding: 7px 12px;
+        font-size: 0.76rem;
+        font-weight: 800;
+        margin: 0 0 18px;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 2.1fr) minmax(320px, 0.9fr);
+        gap: 20px;
+      }
+
+      .calendar-panel,
+      .agenda-panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.04);
+      }
+
+      .calendar-panel {
+        padding: 18px;
+      }
+
+      .weekdays,
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+
+      .weekdays {
+        margin-bottom: 10px;
+      }
+
+      .weekday {
+        padding: 10px 8px;
+        text-align: center;
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .calendar-grid {
+        gap: 8px;
+      }
+
+      .day-cell {
+        min-height: 126px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #fff;
+        padding: 8px;
+        cursor: pointer;
+        transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .day-cell:hover {
+        border-color: #a9c0ff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+      }
+
+      .day-cell.empty {
+        background: #f8fafc;
+        border-style: dashed;
+        cursor: default;
+      }
+
+      .day-cell.selected {
+        border-color: var(--primary);
+        background: #eef4ff;
+      }
+
+      .day-cell.today {
+        box-shadow: inset 0 0 0 1.5px rgba(20, 184, 166, 0.55);
+      }
+
+      .day-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        font-weight: 800;
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+      }
+
+      .day-cell.selected .day-number {
+        background: var(--primary);
+        color: #fff;
+      }
+
+      .day-events {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .event-pill {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 7px;
+        border-radius: 8px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #10213d;
+        background: #dfeaff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .event-pill[data-type="Latihan"] {
+        background: #dcfce7;
+      }
+
+      .event-pill[data-type="Rapat"] {
+        background: #dbeafe;
+      }
+
+      .event-pill[data-type="Pelatihan"] {
+        background: #fef3c7;
+      }
+
+      .event-pill[data-type="Seminar"] {
+        background: #fce7f3;
+      }
+
+      .event-pill[data-type="Lomba"] {
+        background: #ede9fe;
+      }
+
+      .event-pill[data-type="Kegiatan"] {
+        background: #e0f2fe;
+      }
+
+      .agenda-panel {
+        padding: 18px 18px 10px;
+      }
+
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .panel-head h3 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+
+      .agenda-date {
+        font-size: 0.8rem;
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .agenda-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .agenda-item {
+        background: #f9fbff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px 12px;
+      }
+
+      .agenda-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .agenda-item h4 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .tag {
+        display: inline-block;
+        background: #e5edff;
+        border-radius: 999px;
+        color: var(--primary);
+        padding: 6px 9px;
+        font-size: 0.7rem;
+        font-weight: 800;
+      }
+
+      .meta {
+        color: var(--muted);
+        font-size: 0.8rem;
+        margin: 0 0 8px;
+      }
+
+      .agenda-desc {
+        margin: 0 0 12px;
+        color: #334155;
+        line-height: 1.5;
+        font-size: 0.84rem;
+      }
+
+      .agenda-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .mini-btn {
+        appearance: none;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 0.8rem;
+      }
+
+      .mini-btn.edit {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+
+      .mini-btn.delete {
+        background: #fee2e2;
+        color: #b91c1c;
+      }
+
+      .empty-state {
+        margin-top: 16px;
+        padding: 18px 12px;
+        border: 1px dashed var(--line);
+        border-radius: 14px;
+        text-align: center;
+        color: var(--muted);
+        background: #fafbfd;
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.52);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 50;
+      }
+
+      .modal.hidden {
+        display: none;
+      }
+
+      .modal-card {
+        width: min(620px, 100%);
+        background: #fff;
+        border-radius: 22px;
+        box-shadow: var(--shadow);
+        padding: 22px;
+      }
+
+      .modal-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .modal-head h3 {
+        margin: 0;
+        font-size: 1.4rem;
+      }
+
+      .close-btn {
+        border: none;
+        background: #f1f5f9;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        font-size: 1.2rem;
+        cursor: pointer;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #1f2937;
+      }
+
+      .field.full {
+        grid-column: 1 / -1;
+      }
+
+      .field input,
+      .field select,
+      .field textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 11px 12px;
+        font: inherit;
+        color: var(--text);
+      }
+
+      .field textarea {
+        min-height: 100px;
+        resize: vertical;
+      }
+
+      .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .secondary-btn,
+      .danger-btn,
+      .submit-btn {
+        border: none;
+        border-radius: 10px;
+        padding: 11px 16px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .secondary-btn {
+        background: #e5e7eb;
+        color: #1f2937;
+      }
+
+      .submit-btn {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+        color: #fff;
+      }
+
+      .danger-btn {
+        background: #fee2e2;
+        color: #b91c1c;
+      }
+
+      @media (max-width: 980px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .stats {
+          grid-template-columns: repeat(2, minmax(160px, 1fr));
+        }
+      }
+
+      @media (max-width: 620px) {
+        body {
+          padding: 18px 14px;
+        }
+
+        .topbar,
+        .toolbar,
+        .panel-head,
+        .agenda-top,
+        .modal-head {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .stats {
+          grid-template-columns: 1fr;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .day-cell {
+          min-height: 110px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="title-wrap">
+          <p>Dashboard Ormawa</p>
+          <h1>Kalender Program Kerja Ormawa</h1>
+        </div>
+        <button id="addEventBtn" class="add-btn">+ Tambah Kegiatan</button>
+      </header>
+
+      <section class="stats">
+        <div class="card primary">
+          <span class="label">Total Kegiatan</span>
+          <span id="statTotal" class="value">0</span>
+        </div>
+        <div class="card">
+          <span class="label">Organisasi</span>
+          <span id="statOrg" class="value">0</span>
+        </div>
+        <div class="card">
+          <span class="label">Bulan Ini</span>
+          <span id="statMonth" class="value">0</span>
+        </div>
+        <div class="card">
+          <span class="label">Mendatang</span>
+          <span id="statUpcoming" class="value">0</span>
+        </div>
+      </section>
+
+      <section class="toolbar">
+        <div class="nav-group">
+          <button id="prevMonthBtn" class="month-btn" aria-label="Bulan sebelumnya">&#8249;</button>
+          <div id="monthLabel" class="month-title">Bulan</div>
+          <button id="nextMonthBtn" class="month-btn" aria-label="Bulan berikutnya">&#8250;</button>
+        </div>
+
+        <div class="nav-group">
+          <button id="todayBtn" class="today-btn">Hari Ini</button>
+          <select id="orgFilter" aria-label="Filter organisasi">
+            <option value="all">Semua Ormawa</option>
+          </select>
+        </div>
+      </section>
+
+      <div id="syncStatus" class="sync-status">Auto-update aktif: data tersimpan di browser</div>
+
+      <main class="layout">
+        <section class="calendar-panel">
+          <div class="weekdays" aria-label="Hari dalam seminggu">
+            <div class="weekday">Min</div>
+            <div class="weekday">Sen</div>
+            <div class="weekday">Sel</div>
+            <div class="weekday">Rab</div>
+            <div class="weekday">Kam</div>
+            <div class="weekday">Jum</div>
+            <div class="weekday">Sab</div>
+          </div>
+          <div id="calendarGrid" class="calendar-grid" aria-live="polite"></div>
+        </section>
+
+        <aside class="agenda-panel">
+          <div class="panel-head">
+            <h3>Agenda</h3>
+            <span id="agendaDate" class="agenda-date">Tanggal</span>
+          </div>
+          <div id="agendaList" class="agenda-list"></div>
+        </aside>
+      </main>
+    </div>
+
+    <div id="eventModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-head">
+          <h3 id="modalTitle">Tambah Kegiatan</h3>
+          <button id="closeModalBtn" class="close-btn" aria-label="Tutup modal">×</button>
+        </div>
+
+        <form id="eventForm">
+          <input type="hidden" id="eventId" />
+
+          <div class="form-grid">
+            <div class="field full">
+              <label for="eventTitle">Judul Kegiatan</label>
+              <input id="eventTitle" type="text" required placeholder="Contoh: Pelatihan Soft Skill" />
+            </div>
+
+            <div class="field">
+              <label for="eventOrg">Organisasi</label>
+              <select id="eventOrg" required></select>
+            </div>
+
+            <div class="field">
+              <label for="eventType">Jenis Kegiatan</label>
+              <select id="eventType" required>
+                <option value="Rapat">Rapat</option>
+                <option value="Pelatihan">Pelatihan</option>
+                <option value="Seminar">Seminar</option>
+                <option value="Latihan">Latihan</option>
+                <option value="Lomba">Lomba</option>
+                <option value="Kegiatan">Kegiatan</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="eventLocation">Tempat Pelaksanaan</label>
+              <input id="eventLocation" type="text" required placeholder="Contoh: Gedung Serbaguna, Ruang 201, Lab Komputer" />
+            </div>
+
+            <div class="field">
+              <label for="eventDate">Tanggal</label>
+              <input id="eventDate" type="date" required />
+            </div>
+
+            <div class="field">
+              <label for="eventStartTime">Jam Mulai</label>
+              <input id="eventStartTime" type="time" required />
+            </div>
+
+            <div class="field">
+              <label for="eventEndTime">Jam Selesai</label>
+              <input id="eventEndTime" type="time" required />
+            </div>
+
+            <div class="field full">
+              <label for="eventDescription">Deskripsi</label>
+              <textarea id="eventDescription" placeholder="Tuliskan deskripsi kegiatan..." required></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" id="deleteEventBtn" class="danger-btn hidden">Hapus</button>
+            <button type="button" id="cancelBtn" class="secondary-btn">Batal</button>
+            <button type="submit" class="submit-btn">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const organizations = [
+        'BKM',
+        'HIMATIF',
+        'HIMASI',
+        'HIMADKV',
+        'HIMAMI',
+        'HIMAJEMEN',
+        'HIMAKU',
+        'HIMABISDI',
+        'HIMABIS',
+        'HIMAPKO',
+        'OLAHRAGA',
+        'MUSIK',
+        'ESPORTS',
+        'RETOTIK',
+        'IMPALA',
+        'CEC',
+        'IPTEK',
+        'CIC Mengajar',
+        'ARTHOGRAPHY'
+      ];
+
+      const storageKey = 'ormawaProgramCalendar_2026_v1';
+      const orgFilter = document.getElementById('orgFilter');
+      const calendarGrid = document.getElementById('calendarGrid');
+      const monthLabel = document.getElementById('monthLabel');
+      const agendaList = document.getElementById('agendaList');
+      const agendaDate = document.getElementById('agendaDate');
+      const statTotal = document.getElementById('statTotal');
+      const statOrg = document.getElementById('statOrg');
+      const statMonth = document.getElementById('statMonth');
+      const statUpcoming = document.getElementById('statUpcoming');
+      const eventModal = document.getElementById('eventModal');
+      const eventForm = document.getElementById('eventForm');
+      const modalTitle = document.getElementById('modalTitle');
+      const eventIdInput = document.getElementById('eventId');
+      const deleteEventBtn = document.getElementById('deleteEventBtn');
+      const syncStatus = document.getElementById('syncStatus');
+
+      const appState = {
+        currentDate: new Date(),
+        selectedDate: formatDateKey(new Date()),
+        orgFilter: 'all',
+        events: loadEvents()
+      };
+
+      function createId() {
+        if (window.crypto && crypto.randomUUID) {
+          return crypto.randomUUID();
+        }
+        return 'event-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+      }
+
+      function loadEvents() {
+        try {
+          const saved = localStorage.getItem(storageKey);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length) {
+              return parsed;
+            }
+          }
+        } catch (error) {
+          console.warn('Gagal membaca data kalender:', error);
+        }
+
+        return buildSeedEvents();
+      }
+
+      function buildSeedEvents() {
+        const today = new Date();
+        const y = today.getFullYear();
+        const m = today.getMonth();
+
+        const createDate = (day) => {
+          const d = new Date(y, m, day);
+          return formatDateKey(d);
+        };
+
+        return [
+          {
+            id: createId(),
+            title: 'Rapat Kerja BKM',
+            org: 'BKM',
+            type: 'Rapat',
+            location: 'Ruang Sidang Fakultas',
+            date: createDate(3),
+            startTime: '09:00',
+            endTime: '11:00',
+            description: 'Evaluasi program kerja dan pembagian tugas unit.'
+          },
+          {
+            id: createId(),
+            title: 'Pelatihan Web Development',
+            org: 'HIMATIF',
+            type: 'Pelatihan',
+            location: 'Lab Komputer Gedung A',
+            date: createDate(7),
+            startTime: '13:00',
+            endTime: '16:00',
+            description: 'Workshop pengembangan web untuk anggota baru.'
+          },
+          {
+            id: createId(),
+            title: 'Latihan Musik Internal',
+            org: 'MUSIK',
+            type: 'Latihan',
+            location: 'Studio Musik Kampus',
+            date: createDate(11),
+            startTime: '17:30',
+            endTime: '19:00',
+            description: 'Persiapan penampilan di event kampus.'
+          },
+          {
+            id: createId(),
+            title: 'Seminar Kewirausahaan',
+            org: 'HIMAJEMEN',
+            type: 'Seminar',
+            location: 'Auditorium Utama',
+            date: createDate(14),
+            startTime: '10:00',
+            endTime: '12:30',
+            description: 'Seminar startup dan inovasi bisnis mahasiswa.'
+          },
+          {
+            id: createId(),
+            title: 'Turnamen Esports Internal',
+            org: 'ESPORTS',
+            type: 'Lomba',
+            location: 'Arena Gaming Center',
+            date: createDate(18),
+            startTime: '08:00',
+            endTime: '15:00',
+            description: 'Kompetisi antar divisi untuk menentukan tim unggulan.'
+          },
+          {
+            id: createId(),
+            title: 'Workshop Desain Grafis',
+            org: 'ARTHOGRAPHY',
+            type: 'Kegiatan',
+            location: 'Lab Desain Fakultas',
+            date: createDate(22),
+            startTime: '09:30',
+            endTime: '12:00',
+            description: 'Peningkatan skill desain visual dan branding.'
+          },
+          {
+            id: createId(),
+            title: 'Pekan Olahraga Mahasiswa',
+            org: 'OLAHRAGA',
+            type: 'Kegiatan',
+            location: 'Lapangan Olahraga Kampus',
+            date: createDate(27),
+            startTime: '07:00',
+            endTime: '17:00',
+            description: 'Serangkaian lomba olah raga intra-universitas.'
+          },
+          {
+            id: createId(),
+            title: 'Konsolidasi HIMASI',
+            org: 'HIMASI',
+            type: 'Rapat',
+            location: 'Ruang Rapat HMJ',
+            date: createDate(30),
+            startTime: '16:00',
+            endTime: '18:00',
+            description: 'Koordinasi program kerja dan agenda bertemu dosen pembimbing.'
+          }
+        ];
+      }
+
+      function setSyncStatus(message, type = 'ok') {
+        syncStatus.textContent = message;
+        if (type === 'ok') {
+          syncStatus.style.background = '#f0fdf4';
+          syncStatus.style.borderColor = '#bbf7d0';
+          syncStatus.style.color = '#166534';
+        } else {
+          syncStatus.style.background = '#fef2f2';
+          syncStatus.style.borderColor = '#fecaca';
+          syncStatus.style.color = '#991b1b';
+        }
+      }
+
+      function saveEvents() {
+        localStorage.setItem(storageKey, JSON.stringify(appState.events));
+        setSyncStatus('Auto-update aktif: perubahan tersimpan');
+      }
+
+      function refreshFromStorage() {
+        try {
+          const raw = localStorage.getItem(storageKey);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return;
+          appState.events = parsed;
+          renderAll();
+          setSyncStatus('Auto-update aktif: data dari browser diperbarui');
+        } catch (error) {
+          console.warn('Gagal memperbarui data dari storage:', error);
+          setSyncStatus('Sinkronisasi gagal, refresh halaman ulang', 'error');
+        }
+      }
+
+      function formatDateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatDisplayDate(dateKey) {
+        const date = new Date(dateKey + 'T00:00:00');
+        return new Intl.DateTimeFormat('id-ID', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).format(date);
+      }
+
+      function formatMonthYear(date) {
+        return new Intl.DateTimeFormat('id-ID', {
+          month: 'long',
+          year: 'numeric'
+        }).format(date);
+      }
+
+      function getVisibleEvents(dateKey = null) {
+        const list = [...appState.events].filter((event) => {
+          const matchesOrg = appState.orgFilter === 'all' || event.org === appState.orgFilter;
+          const matchesDate = !dateKey || event.date === dateKey;
+          return matchesOrg && matchesDate;
+        });
+
+        return list.sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime));
+      }
+
+      function populateOrgFilter() {
+        const currentValue = appState.orgFilter;
+        orgFilter.innerHTML = '<option value="all">Semua Ormawa</option>';
+
+        organizations.forEach((org) => {
+          const option = document.createElement('option');
+          option.value = org;
+          option.textContent = org;
+          if (org === currentValue) option.selected = true;
+          orgFilter.appendChild(option);
+        });
+
+        orgFilter.value = currentValue;
+      }
+
+      function populateOrgSelect() {
+        const select = document.getElementById('eventOrg');
+        select.innerHTML = '';
+        organizations.forEach((org) => {
+          const option = document.createElement('option');
+          option.value = org;
+          option.textContent = org;
+          select.appendChild(option);
+        });
+      }
+
+      function renderStats() {
+        const total = appState.events.length;
+        const totalOrganizations = organizations.length;
+
+        const monthStart = new Date(appState.currentDate.getFullYear(), appState.currentDate.getMonth(), 1);
+        const monthEnd = new Date(appState.currentDate.getFullYear(), appState.currentDate.getMonth() + 1, 0);
+        const monthEvents = appState.events.filter((event) => {
+          const date = new Date(event.date + 'T00:00:00');
+          return date >= monthStart && date <= monthEnd;
+        }).length;
+
+        const upcoming = appState.events.filter((event) => {
+          const eventDate = new Date(event.date + 'T00:00:00');
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          return eventDate >= today;
+        }).length;
+
+        statTotal.textContent = total;
+        statOrg.textContent = totalOrganizations;
+        statMonth.textContent = monthEvents;
+        statUpcoming.textContent = upcoming;
+      }
+
+      function renderCalendar() {
+        const year = appState.currentDate.getFullYear();
+        const month = appState.currentDate.getMonth();
+        const monthStart = new Date(year, month, 1);
+        const monthEnd = new Date(year, month + 1, 0);
+        const firstDay = monthStart.getDay();
+        const daysInMonth = monthEnd.getDate();
+
+        monthLabel.textContent = formatMonthYear(monthStart);
+
+        const cells = [];
+        for (let i = 0; i < firstDay; i += 1) {
+          cells.push({ type: 'empty' });
+        }
+
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          const date = new Date(year, month, day);
+          const key = formatDateKey(date);
+          cells.push({ type: 'day', key, date });
+        }
+
+        while (cells.length % 7 !== 0) {
+          cells.push({ type: 'empty' });
+        }
+
+        calendarGrid.innerHTML = '';
+
+        cells.forEach((cell) => {
+          if (cell.type === 'empty') {
+            const emptyDay = document.createElement('div');
+            emptyDay.className = 'day-cell empty';
+            calendarGrid.appendChild(emptyDay);
+            return;
+          }
+
+          const eventItems = getVisibleEvents(cell.key);
+          const dayCell = document.createElement('button');
+          dayCell.type = 'button';
+          dayCell.className = 'day-cell';
+          dayCell.dataset.date = cell.key;
+
+          if (cell.key === appState.selectedDate) {
+            dayCell.classList.add('selected');
+          }
+
+          if (cell.key === formatDateKey(new Date())) {
+            dayCell.classList.add('today');
+          }
+
+          const dayNumber = document.createElement('div');
+          dayNumber.className = 'day-number';
+          dayNumber.textContent = new Date(cell.key + 'T00:00:00').getDate();
+          dayCell.appendChild(dayNumber);
+
+          const list = document.createElement('div');
+          list.className = 'day-events';
+
+          eventItems.slice(0, 3).forEach((event) => {
+            const pill = document.createElement('span');
+            pill.className = 'event-pill';
+            pill.dataset.type = event.type;
+            pill.title = `${event.title} • ${event.org}`;
+            pill.textContent = `${event.org}`;
+            list.appendChild(pill);
+          });
+
+          if (eventItems.length > 3) {
+            const more = document.createElement('span');
+            more.className = 'event-pill';
+            more.textContent = `+${eventItems.length - 3} lagi`;
+            list.appendChild(more);
+          }
+
+          dayCell.appendChild(list);
+          dayCell.addEventListener('click', () => {
+            appState.selectedDate = cell.key;
+            renderCalendar();
+            renderAgenda();
+          });
+
+          calendarGrid.appendChild(dayCell);
+        });
+      }
+
+      function renderAgenda() {
+        const dateKey = appState.selectedDate;
+        const visible = getVisibleEvents(dateKey);
+        agendaDate.textContent = formatDisplayDate(dateKey);
+        agendaList.innerHTML = '';
+
+        if (!visible.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'Belum ada kegiatan pada tanggal ini.';
+          agendaList.appendChild(empty);
+          return;
+        }
+
+        visible.forEach((event) => {
+          const item = document.createElement('article');
+          item.className = 'agenda-item';
+
+          const top = document.createElement('div');
+          top.className = 'agenda-top';
+
+          const title = document.createElement('h4');
+          title.textContent = event.title;
+
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.textContent = event.type;
+
+          top.appendChild(title);
+          top.appendChild(tag);
+
+          const meta = document.createElement('p');
+          meta.className = 'meta';
+          meta.textContent = `${event.org} • ${event.startTime} - ${event.endTime} • ${event.location || 'Tempat belum diisi'}`;
+
+          const desc = document.createElement('p');
+          desc.className = 'agenda-desc';
+          desc.textContent = event.description;
+
+          const actions = document.createElement('div');
+          actions.className = 'agenda-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'mini-btn edit';
+          editBtn.textContent = 'Edit';
+          editBtn.addEventListener('click', () => openModal(event.id));
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.type = 'button';
+          deleteBtn.className = 'mini-btn delete';
+          deleteBtn.textContent = 'Hapus';
+          deleteBtn.addEventListener('click', () => deleteEvent(event.id));
+
+          actions.append(editBtn, deleteBtn);
+
+          item.append(top, meta, desc, actions);
+          agendaList.appendChild(item);
+        });
+      }
+
+      function openModal(id = null) {
+        const form = document.getElementById('eventForm');
+        form.reset();
+
+        if (id) {
+          const event = appState.events.find((item) => item.id === id);
+          if (!event) return;
+          modalTitle.textContent = 'Edit Kegiatan';
+          eventIdInput.value = event.id;
+          document.getElementById('eventTitle').value = event.title;
+          document.getElementById('eventOrg').value = event.org;
+          document.getElementById('eventType').value = event.type;
+          document.getElementById('eventLocation').value = event.location || '';
+          document.getElementById('eventDate').value = event.date;
+          document.getElementById('eventStartTime').value = event.startTime;
+          document.getElementById('eventEndTime').value = event.endTime;
+          document.getElementById('eventDescription').value = event.description;
+          deleteEventBtn.classList.remove('hidden');
+        } else {
+          modalTitle.textContent = 'Tambah Kegiatan';
+          eventIdInput.value = '';
+          document.getElementById('eventDate').value = appState.selectedDate;
+          document.getElementById('eventOrg').value = appState.orgFilter === 'all' ? organizations[0] : appState.orgFilter;
+          document.getElementById('eventType').value = 'Rapat';
+          document.getElementById('eventLocation').value = '';
+          document.getElementById('eventStartTime').value = '09:00';
+          document.getElementById('eventEndTime').value = '10:00';
+          document.getElementById('eventDescription').value = '';
+          deleteEventBtn.classList.add('hidden');
+        }
+
+        eventModal.classList.remove('hidden');
+        eventModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeModal() {
+        eventModal.classList.add('hidden');
+        eventModal.setAttribute('aria-hidden', 'true');
+        eventForm.reset();
+      }
+
+      function handleSubmit(event) {
+        event.preventDefault();
+
+        const payload = {
+          id: eventIdInput.value || createId(),
+          title: document.getElementById('eventTitle').value.trim(),
+          org: document.getElementById('eventOrg').value,
+          type: document.getElementById('eventType').value,
+          location: document.getElementById('eventLocation').value.trim(),
+          date: document.getElementById('eventDate').value,
+          startTime: document.getElementById('eventStartTime').value,
+          endTime: document.getElementById('eventEndTime').value,
+          description: document.getElementById('eventDescription').value.trim()
+        };
+
+        if (!payload.title || !payload.location || !payload.date || !payload.startTime || !payload.endTime || !payload.description) {
+          alert('Harap lengkapi semua field sebelum menyimpan.');
+          return;
+        }
+
+        if (payload.startTime >= payload.endTime) {
+          alert('Jam selesai harus lebih besar dari jam mulai.');
+          return;
+        }
+
+        const index = appState.events.findIndex((item) => item.id === payload.id);
+
+        if (index >= 0) {
+          appState.events[index] = payload;
+        } else {
+          appState.events.push(payload);
+        }
+
+        appState.selectedDate = payload.date;
+        appState.currentDate = new Date(payload.date + 'T00:00:00');
+        saveEvents();
+        renderAll();
+        closeModal();
+      }
+
+      function deleteEvent(id) {
+        const event = appState.events.find((item) => item.id === id);
+        if (!event) return;
+
+        const confirmDelete = window.confirm(`Hapus kegiatan "${event.title}"?`);
+        if (!confirmDelete) return;
+
+        appState.events = appState.events.filter((item) => item.id !== id);
+        saveEvents();
+        renderAll();
+        closeModal();
+      }
+
+      function renderAll() {
+        populateOrgFilter();
+        populateOrgSelect();
+        renderStats();
+        renderCalendar();
+        renderAgenda();
+      }
+
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        appState.currentDate = new Date(appState.currentDate.getFullYear(), appState.currentDate.getMonth() - 1, 1);
+        renderCalendar();
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        appState.currentDate = new Date(appState.currentDate.getFullYear(), appState.currentDate.getMonth() + 1, 1);
+        renderCalendar();
+      });
+
+      document.getElementById('todayBtn').addEventListener('click', () => {
+        const today = new Date();
+        appState.currentDate = new Date(today.getFullYear(), today.getMonth(), 1);
+        appState.selectedDate = formatDateKey(today);
+        renderAll();
+      });
+
+      orgFilter.addEventListener('change', (event) => {
+        appState.orgFilter = event.target.value;
+        renderAll();
+      });
+
+      document.getElementById('addEventBtn').addEventListener('click', () => openModal());
+      document.getElementById('cancelBtn').addEventListener('click', closeModal);
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      deleteEventBtn.addEventListener('click', () => {
+        const eventId = eventIdInput.value;
+        if (eventId) deleteEvent(eventId);
+      });
+      eventForm.addEventListener('submit', handleSubmit);
+      eventModal.addEventListener('click', (event) => {
+        if (event.target === eventModal) closeModal();
+      });
+
+      window.addEventListener('storage', (event) => {
+        if (event.key === storageKey) {
+          refreshFromStorage();
+        }
+      });
+
+      setSyncStatus('Auto-update aktif: data tersimpan di browser');
+      renderAll();
+    </script>
+  </body>
+</html>
